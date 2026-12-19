@@ -42,13 +42,13 @@
     actions(['place:D/2','숲으로 들어가기'],['card:DE','여왕 엘라 만나기'])
   const harbor = () => title('E','THE PORT OF VERNOA','로베니아에서<br>닻을 올리다','')+
     button('place:E/0',image('E4')+'<span>로베니아 자유도시　·　대형 무역항</span><i>Lovenia</i>'+sigil('E'),'pk-letter')+
-    '<p>향신료와 유리 세공품을 실은 범선 한 척이 베르노아의 수로를 빠져나와 중앙 해협으로 향한다.</p>'+
+    '<p>향신료를 실은 범선이 수로를 나서자 약재를 실은 그리폰이 돛 위를 스쳐 간다.</p>'+
     actions(['action:spots/E','항구 둘러보기'],['action:people/E','상단 만나기'])
   const holy = () => '<div class="pk-glass">'+button('place:H/0',[0,1,2].map(i=>'<span style="--px:'+i+'">'+image('H4')+'</span>').join('')+'<b>루미엘 대성당</b>')+'</div>'+
     title('H','THE HOLY SEE','루마니아 신성국','새벽 종소리에 루미엘의 치유소가 문을 연다. 수인을 이단으로 볼 것인가. 교황청의 의견이 갈린다.','흰 첨탑에 종이 울리면')+
     actions(['place:H/1','교황청 방문하기'])+minis([['CW','교황'],['AC','성녀'],['CX','성기사']])
   const haedong = () => backdrop('F2','<div class="pk-pennon">'+sigil('F')+'海<br>東<br>國</div>')+
-    title('','HAEDONG','해동국','왕궁 담장을 따라 등불이 켜진다.<br>화랑원의 수련을 마친 화랑들도 저잣거리로 나선다.','한경의 등불')+
+    title('','HAEDONG','해동국','왕궁 담장을 따라 등불이 켜진다.<br>해태가 오늘도 첫 순찰에 나서는 시간이다.','한경의 등불')+
     actions(['go:L','왕립 화랑원'],['action:people/F','왕실과 명문가'])+
     exits([['place:F/3','F7','왕궁'],['go:Duet','F2','연등제'],['place:F/4','F14','산사']])
   const yamato = () => button('go:Duet',image('G2')+'<span>四月　벚꽃제</span>','pk-sakura')+
@@ -62,25 +62,25 @@
     title('I','THE DEMON REALM','마계','마왕 디아의 깃발 아래 두 군단이 모였다.<br>검은 숲 너머로, 붉은 황무지의 밤이 깊어진다.')+
     actions(['action:spots/I','마계 진입'],['action:legends/I','마물과 전설'])+minis([['DH','마왕'],['DI','제1군단장'],['DJ','제2군단장']])
   const trading = () => title('J','혼합도시','마판','마계에서 넘어온 마석이 손을 바꾸는 밤.<br>등불 아래, 누가 당신의 정보를 사려 하는가.')+
-    actions(['place:J/1','밤의 시장 둘러보기'])+minis([['DK','흑월회'],['DL','검은 뱀'],['DM','적월 용병단'],['DO','아르고 길드']])
+    actions(['place:J/1','밤의 시장 둘러보기'])+minis([['DK','흑월회<br>대표'],['DL','검은 뱀<br>대표'],['DM','적월<br>용병단장'],['DO','아르고<br>마판 지부장']])
   const north = () => backdrop('T23','<svg class="pk-northstar" viewBox="0 0 120 120" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width=".8"><circle cx="60" cy="60" r="42"/><circle cx="60" cy="60" r="47" stroke-dasharray="1 3"/><path d="M60 0L67 53 120 60 67 67 60 120 53 67 0 60 53 53Z" fill="#ffefcb38"/><path d="M22 22L60 52 98 22 68 60 98 98 60 68 22 98 52 60Z"/></g></svg>')+
     title('','NORTHERN FRONTIER','북부 미개척지','북부 가도 너머, 마지막 이정표가 사라진다.<br>고원과 산맥 사이에는 아직 이름 없는 유적이 잠들어 있다.')+
     actions(['action:legends/N','마물 기록 보기'],['place:N/1','고원의 야영지'])+
-    '<div class="pk-wild">'+[['산맥','와이번',1],['고원과 황무지','세이버타이거',2],['대형 마물','베히모스',0]].map(([type,label,i])=>button('legend:N/'+i,'<small>'+type+'</small><strong>'+label+'</strong>')).join('')+'</div>'
+    '<div class="pk-wild">'+[['산맥','와이번',1],['초원과 숲','세이버타이거',2],['대형 마물','베히모스',0]].map(([type,label,i])=>button('legend:N/'+i,'<small>'+type+'</small><strong>'+label+'</strong>')).join('')+'</div>'
   const roads = () => backdrop('T18')+'<div class="pk-crossroads">'+title('','THE CROSSROADS','북부 중립 가도','내해 북쪽에서 마판을 떠난 길이 셋으로 갈라진다. 가도 위에서 어디로 향할지 정해 보자.')+'</div>'+
     exits([['go:I','I1','서쪽 · 마계'],['go:N','T23','북쪽 · 미개척지'],['go:B','B1','동쪽 · 도르가']])
   const sea = () => card('EK',portrait('EK')+'<small>해룡　·　해린</small>','pk-tide')+title('','THE EASTERN SEA','두 나라 사이의 해룡','해동과 야마토 사이 뱃길을 따라 깊은 물살이 흐른다. 물결 아래에서 해린이 배들의 움직임을 읽는다.')+
     actions(['card:EK','해린 명함 보기'],['action:legends/W','바다의 전설'])
   const radien = () => backdrop('C14')+title('K','카르데온 왕국　·　라디엔','라디엔 왕립 아카데미','강의실의 첫 주문부터 대련장의 마지막 일합까지. 같은 마나를 다루는 두 학과가 한 교정에서 만난다.')+
-    '<div class="pk-schools">'+[['AP','검술학과','신체 강화 · 검술 · 무기술'],['BE','마법학과','속성 마법 · 치유 · 마법 실습']].map(([c,label,info],i)=>'<div>'+card(c,portrait(c,1.24)+'<span>'+name(c)+'</span>','pk-scholar')+button('action:roster/K/'+i,'<strong>'+label+'</strong><small>'+info+'</small><span>학과 명부</span>','pk-study')+'</div>').join('')+'</div>'
+    '<div class="pk-schools">'+[['AP','검술학과','신체 강화 · 검술 · 무기술'],['BE','마법학과','속성 마법 · 치유 · 마법 실습']].map(([c,label,info],i)=>'<div>'+card(c,portrait(c,1.24)+'<span>'+name(c)+' · '+R.roles[c].split(' ').pop()+'</span>','pk-scholar')+button('action:roster/K/'+i,'<strong>'+label+'</strong><small>'+info+'</small><span>학과 명부</span>','pk-study')+'</div>').join('')+'</div>'
   const blades = () => title('O','야마토국　·　교라쿠','천검학관','첫 수업을 알리는 종이 도장에 울린다.<br>같은 영력에서 갈라진 세 갈래 수련의 길.')+
     '<div class="pk-slices">'+[['CG','검술부','#641430'],['CK','음양부','#113f50'],['CO','인술부','#36223e']].map(([c,t,col],i)=>'<div style="--hue:'+col+'">'+card(c,portrait(c,1.6)+'<span>'+name(c)+' · 1학년</span>','pk-trainee')+button('action:roster/O/'+i,'<strong>'+t+'</strong>','pk-discipline')+'</div>').join('')+'</div>'+
     actions(['action:roster/O/0','학관 명부 열기'])
   const teams = {
-    P:['황금사자','SS급　·　고난도 토벌','대륙 4대 모험단 중 유일한 SS급. 타미가 길을 읽고, 사브라와 자이라가 나란히 강적을 맞는다.','카르데온 북서부 · 혼합도시 마판',[['DX','쌍검술'],['DQ','단장'],['DT','정찰']]],
-    Q:['은빛나침반','S급　·　유적 탐사','정령의 기척을 따라 중립 가도에서 도르가의 설산까지, 고대 유적을 찾아 나선다.','중립 가도 · 도르가',[['DZ','궁술'],['DY','단장'],['DS','마도총기']]],
-    R:['청룡','S급　·　대형 마물 토벌과 호위','청룡의 호위는 마지막 한 사람까지 무사히 돌아왔을 때 끝난다. 해동에서 도르가까지, 진설아가 길을 연다.','해동국 · 도르가',[['EA','단장'],['EB','도술'],['DV','호위']]],
-    S:['월영','S급　·　특수 마물과 저주 조사','야마토와 해동, 두 나라의 밤에 발자취가 끊기면 아야메와 동료들이 실종자의 흔적을 좇는다.','해동국 · 야마토국',[['EC','단장'],['ED','음양술'],['DU','격투술']]]
+    P:['황금사자','SS급　·　고난도 토벌','대륙 4대 모험단 중 유일한 SS급. 타미가 길을 읽고, 사브라와 자이라가 나란히 강적을 맞는다.','카르데온 북서부 · 혼합도시 마판',[['DX','쌍검술'],['DQ','단장'],['DT','단검술·정찰']]],
+    Q:['은빛나침반','S급　·　미개척지·유적 탐사','정령의 기척을 따라 중립 가도에서 도르가의 설산까지, 고대 유적을 찾아 나선다.','중립 가도 · 도르가',[['DZ','궁술'],['DY','단장'],['DS','마도총기']]],
+    R:['청룡','S급　·　대형 마물 토벌과 호위','청룡의 호위는 마지막 한 사람까지 무사히 돌아왔을 때 끝난다. 해동에서 도르가까지, 진설아가 길을 연다.','해동국 · 도르가',[['EA','단장'],['EB','도술'],['DV','방패·창술']]],
+    S:['월영','S급　·　특수 마물·저주·요괴 조사','야마토와 해동, 두 나라의 밤에 발자취가 끊기면 아야메와 동료들이 실종자의 흔적을 좇는다.','해동국 · 야마토국',[['EC','단장'],['ED','음양술'],['DU','격투술']]]
   }
   function company(k) {
     const [label,rank,desc,region,members]=teams[k]

@@ -2,9 +2,10 @@
 (() => {
 'use strict';
 let nextAtlas=0;
+const focusVisible=node=>{try{return node.matches(':focus-visible')}catch{return true}}
 const anchors={
  "AA":[88,80,125], "AB":[98,99,144], "AC":[111,83,128],
- "BH":[74,148,221], "BI":[95,74,128], "BJ":[103,82,128], "BK":[104,52,67],
+ "BH":[74,148,221], "BI":[95,74,128], "BJ":[103,82,128], "BK":[104,60,89],
  "BX":[79,111,173], "BZ":[103,98,144], "CA":[124,82,128], "CB":[101,121,165],
  "CC":[104,136,201], "CD":[101,73,119], "CE":[92,69,126],
  "CQ":[104,77,126], "CR":[102,104,181], "CS":[97,65,109], "CU":[106,108,174],
@@ -40,7 +41,7 @@ function face(c,frame='arch'){
  const [x,eye,chin]=anchors[c]
  const [h,target,eyeLine]=frame==='figure'?[1,.245,.455]:frame==='legend'?[1,.275,.465]:[1.2,.30,.443]
  // Sizes are fractions of the frame width. Fill the frame even with close-ups.
- const s=Math.max(1.004/208,(h+.004)/304,Math.min(target/(chin-eye),c==='BK'?(frame==='figure'?1.92:2.46)/208:1.98/208))
+ const s=Math.max(1.004/208,(h+.004)/304,Math.min(target/(chin-eye),1.98/208))
  const left=clamp(.5-x*s,1-208*s+.001,-.001)
  const top=clamp(Math.min(h*eyeLine-eye*s,h*.756-chin*s),h-304*s+.001,-.001)
  return '<img class="at-face" alt="" draggable="false" src="art/'+c+'.webp" style="width:'+208*s*100+'%;left:'+left*100+'%;top:'+top/h*100+'%">'
@@ -74,13 +75,24 @@ window.renderAtlas=function renderAtlas(host,initial=''){
    '<button type="button" aria-label="전체 지도" title="전체 지도">'+ico('fit')+'</button></div>'+
    '<div class="at-tip" hidden aria-hidden="true"></div></div></div>'+
    '<div class="at-side"></div><div class="at-sr" aria-live="polite"></div>'
- host.replaceChildren(root)
+ host.textContent='';host.appendChild(root)
  const frame=$('.at-frame'),plot=$('.at-plot'),fx=$('.at-fx'),side=$('.at-side'),zoom=all('.at-zooms button')
  const tip=$('.at-tip'),sr=$('.at-sr')
  const shapes=Object.fromEntries(all('.at-hit').map(e=>[e.dataset.id,e]))
  const titles=(t,p='')=>'<h3 class="at-heading">'+t+'</h3>'+(p?'<p class="at-copy">'+p+'</p>':'')
  const nameOf=c=>people[c][0]
  const normalize=t=>t.normalize('NFC').replace(/\s/g,'').toLowerCase()
+ const beastTerms={
+  "092": "와이번 와이번 알 와이번 새끼 와이번 둥지 서부 해안 산맥 화염 발톱 용암 숨결 작열 광선 비룡",
+  "060": "아이스 울프 아이스울프 서리 늑대 서리 송곳니 백설 포위 서리 송곳니 백설 포위 빙륜 방벽 서리 늑대",
+  "122": "그리폰 그리폰 알 그리폰 새끼 그리폰 운송 그리폰 둥지 해풍 활공 황금 돌풍 갈퀴 제압 ",
+  "094": "영호 해동 영호 靈虎 산울림 바위뜀 바위뜀 산울림 화염 돌진 靈虎",
+  "123": "하야테 疾風 하야테 알 바람읽기 질풍 강하 바람읽기 질풍 강하 구조 선회 疾風",
+  "124": "유니콘 성녀 선출 성녀의 선택 은빛 축복 정화의 뿔 은빛 축복 정화의 뿔 성녀의 선택 성녀 선출",
+  "125": "은빛 올빼미 은빛올빼미 탑의 전령 별길 기억 은깃 신호 별길 기억 은깃 신호 서신 전달 탑의 전령",
+  "077": "해태 왕실 해태 해동 수호 영물 벽사 결계 벽사 포효 벽사 포효 금각 돌진 벽사 결계 獬豸 왕실 해태"
+}
+ const legendMatches=(t,q)=>q&&data[t].legends.some(x=>normalize(x.name+' '+(beastTerms[x.bestiary]||'')).includes(q))
  function members(key){
   return [...new Set([...data[key].people,...(groups[key]||[])])].filter(c=>people[c])
  }
@@ -91,7 +103,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  function light(key){
   if(selected===key)return
   selected=key
-  if(!key){fx.replaceChildren();return}
+  if(!key){fx.textContent='';return}
   if(key==='W'){
    fx.innerHTML='<rect class="at-ripple" width="1536" height="1024" mask="url(#'+id+'-sea)" fill="#1587ae" opacity=".52"/>'
    return
@@ -184,7 +196,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   side.innerHTML='<div class="at-directory"><div class="at-index-title"><h2>지역 색인</h2><small></small>'+
    '<button type="button" class="at-return" aria-label="선택한 지역으로 돌아가기">'+ico('back')+'지역 보기</button></div>'+
    '<label class="at-field">'+ico('search')+
-    '<input class="at-search" type="search" aria-label="지역이나 도시 검색" placeholder="지역이나 도시 검색" autocomplete="off"></label></div>'+
+    '<input class="at-search" type="search" aria-label="지역·도시·영물·마물 검색" placeholder="지역·도시·영물·마물 검색" autocomplete="off"></label></div>'+
    '<div class="at-scroll at-rows"></div>'
   const rows=$('.at-rows'),find=$('.at-search')
   find.value=search
@@ -192,7 +204,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   function renderRows(){
    search=find.value
    const q=normalize(search)
-   const keys=order.filter(t=>normalize([data[t].name,data[t].loc,data[t].en,...data[t].spots.map(s=>s.name)].join(' ')).includes(q))
+   const keys=order.filter(t=>normalize([data[t].name,data[t].loc,data[t].en,...data[t].spots.map(s=>s.name)].join(' ')).includes(q)||legendMatches(t,q))
    rows.innerHTML=keys.map(t=>'<button type="button" data-key="'+t+'" aria-current="'+(t===k)+'" class="at-row">'+
     '<img class="at-photo" alt="" src="'+pic(data[t].photo)+'"><span class="at-sigil" style="color:'+data[t].color+'">'+seal(t)+'</span>'+
     '<span class="at-label">'+data[t].name+'</span>'+ico('arrow')+'</button>').join('')||
@@ -202,9 +214,9 @@ window.renderAtlas=function renderAtlas(host,initial=''){
    if(!q)seeRow($('.at-row[aria-current="true"]'))
    const entries=all('.at-row')
    entries.forEach((b,i)=>{
-    b.onclick=()=>select(b.dataset.key,undefined,'row')
+    b.onclick=()=>select(b.dataset.key,q&&data[b.dataset.key].spots.some(x=>normalize(x.name).includes(q))?3:legendMatches(b.dataset.key,q)?2:undefined,'row')
     b.onpointerenter=e=>{if(e.pointerType!=='touch')preview(b.dataset.key)}
-    b.onfocus=()=>{if(b.matches(':focus-visible'))preview(b.dataset.key)}
+    b.onfocus=()=>{if(focusVisible(b))preview(b.dataset.key)}
     b.onkeydown=e=>{
      const next=({ArrowDown:i+1,ArrowUp:i-1,Home:0,End:entries.length-1})[e.key]
      if(next===undefined)return
@@ -230,7 +242,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  function drawRegion(){
   const v=data[k]
   personSet=members(k)
-  legendSet=v.legends.map(x=>x.code).filter(Boolean)
+  legendSet=v.legends.map(x=>x.code).filter(c=>c&&(k!=='F'||['BZ','CA','CB'].includes(c)))
   side.innerHTML='<div class="at-ribbon"><div class="at-crest">'+seal(k)+'</div><div class="at-banner-title">'+
     '<div class="at-en">'+v.en+'</div><h2>'+v.name+'</h2></div>'+
     '<button class="at-index" type="button" aria-label="지역 색인">'+ico('list')+'색인</button></div>'+
@@ -246,8 +258,8 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   return '<div class="at-ensemble '+(arr.length===1?'at-single':arr.length===2?'at-pair':arr.length===4?'at-quartet':'')+'">'+arr.map((c,i)=>{
    const color=(k==='F'?['#8b315d','#805633','#285377','#2b645c']:['#213e68','#8a3035','#503756','#2e6047'])[i%4]
    const image=anchors[c]?face(c):'<img alt="" src="faces/'+c+'.webp">'
-   return '<button class="at-portrait" type="button" data-at-person="'+c+'" aria-label="'+nameOf(c)+' 명함">'+
-    '<span class="at-arch" style="--p:'+color+'">'+image+'</span><b>'+nameOf(c)+'</b><small>'+(roles[c]||people[c][1])+'</small></button>'
+   return '<button class="at-portrait" type="button" data-at-person="'+c+'" aria-label="'+nameOf(c)+' · '+roles[c]+' · '+R.roleDetails[c]+' 명함">'+
+    '<span class="at-arch" style="--p:'+color+'">'+image+'</span><b>'+nameOf(c)+'</b><small>'+roles[c]+'</small><small class="at-role-detail">'+R.roleDetails[c]+'</small></button>'
   }).join('')+'</div>'
  }
  function related(){
@@ -258,8 +270,8 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   const v=data[k],rest=personSet.filter(c=>!v.people.includes(c))
   if(!rest.length)return ''
   return '<details class="at-extra"><summary>다른 인물 '+rest.length+'명</summary>'+rest.map(c=>
-   '<button type="button" class="at-member" data-at-person="'+c+'" aria-label="'+nameOf(c)+' 명함">'+
-    '<img alt="" loading="lazy" src="faces/'+c+'.webp"><span><strong>'+nameOf(c)+'</strong><small>'+people[c][1]+'</small></span></button>').join('')+'</details>'
+   '<button type="button" class="at-member" data-at-person="'+c+'" aria-label="'+nameOf(c)+' · '+roles[c]+' · '+R.roleDetails[c]+' 명함">'+
+    '<img alt="" loading="lazy" src="faces/'+c+'.webp"><span><strong>'+nameOf(c)+'</strong><small>'+roles[c]+' · '+R.roleDetails[c]+'</small></span></button>').join('')+'</details>'
  }
  function content(){
   let s=''
@@ -274,17 +286,18 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   }else if(tab===1){
    s=titles(v.title,k==='C'?v.intro:'')+portraits(v.people)+archive()+related()
   }else if(tab===2){
-   if(k==='F')s=titles('해동의 세 영물','여우와 곰, 호랑이의 전설이 전해지는 산맥. 가끔 이들은 사람의 모습으로 산길을 걷는다.')+portraits(legendSet)
-   else s=titles(k==='W'?'파도 아래의 전설':k==='A'?'현자의 탑에 전해지는 이야기':k==='M'?'산맥의 전설':'마물과 전설')+
-    v.legends.map((x,i)=>'<button class="at-legend" type="button" data-at-legend="'+i+'"><span class="at-circle">'+(x.code&&anchors[x.code]?face(x.code,'legend'):ico('book'))+
-     '</span><span><strong>'+x.name+'</strong><small>'+x.desc+'</small></span></button>').join('')
+   if(k==='F')s=titles('해동의 세 전설 영물','천년구미호 은하령, 웅신 산하, 호신 백호연은 사람의 모습으로도 산길을 걷는다고 전한다.')+portraits(legendSet)+titles('산과 궁궐, 바다의 영물')
+   else s=titles(k==='W'?'파도 아래의 전설':k==='A'?'현자의 탑에 전해지는 이야기':k==='M'?'산맥의 전설':'마물과 전설')
+   s+=v.legends.map((x,i)=>k==='F'&&legendSet.includes(x.code)?'':'<button class="at-legend" type="button" data-at-legend="'+i+'"><span class="at-circle">'+(x.bestiary?window.RadeaBestiary.mark(x.bestiary):x.code&&anchors[x.code]?face(x.code,'legend'):ico('book'))+
+     '</span><span><strong>'+x.name+'</strong>'+(x.bestiary?'<em class="at-beast-link">영물 도감 ›</em>':'')+'<small>'+x.desc+'</small></span></button>').join('')
+   s+='<button class="at-beast-all" type="button" data-at-go="bestiary">영물 도감 전체 보기 '+ico('arrow')+'</button>'
   }else s=titles('주요 명소')+'<div class="at-places">'+v.spots.map((t,i)=>'<button type="button" class="at-spot" data-at-spot="'+i+'"><img alt="" src="'+pic(t.bg)+'"><span><strong>'+t.name+'</strong><small>'+t.desc+'</small></span></button>').join('')+'</div>'
   out.innerHTML='<div class="at-content">'+s+'</div>';out.scrollTop=0
   all('[data-at-person]').forEach(b=>b.onclick=()=>window.card(b.dataset.atPerson,tab===2?legendSet:personSet))
   all('[data-at-spot]').forEach(b=>b.onclick=()=>window.place(k,+b.dataset.atSpot))
   all('[data-at-legend]').forEach(b=>b.onclick=()=>{
    const i=+b.dataset.atLegend,code=v.legends[i].code
-   if(code)window.card(code,legendSet)
+   if(code)window.card(code,legendSet.includes(code)?legendSet:[code])
    else window.legend(k,i)
   })
   all('[data-at-go]').forEach(b=>b.onclick=()=>window.go(b.dataset.atGo))
@@ -299,7 +312,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   shape.onpointerenter=e=>{
    if(e.pointerType!=='touch'&&!pointers.size&&performance.now()>freeze)preview(key,true)
   }
-  shape.onfocus=()=>{if(shape.matches(':focus-visible'))preview(key,true)}
+  shape.onfocus=()=>{if(focusVisible(shape))preview(key,true)}
   shape.onblur=()=>preview()
   shape.onclick=e=>{if(e.detail===0)activate(key)}
   shape.onkeydown=e=>{

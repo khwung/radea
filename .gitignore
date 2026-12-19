@@ -6,3 +6,7 @@ node_modules/
 Thumbs.db
 __pycache__/
 *.zip
+*.bak
+gallery-data.js.*.bak
+public/bg/B9.webp
+public/bg/B10.webp
