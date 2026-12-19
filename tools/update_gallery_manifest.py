@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""라데아 v6 고정 목록 검사와 공개 이미지 주소 변경. Python 3.8 이상, 표준 라이브러리 전용."""
+"""라데아 v11 이미지 목록 검사와 공개 이미지 주소 변경. Python 3.8 이상, 표준 라이브러리 전용."""
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
@@ -18,7 +18,7 @@ MANIFEST = PUBLIC / 'gallery-data.js'
 PREFIX = 'window.RADEA_GALLERY_DATA='
 LEGACY = 'BK/N/1.png'
 COUNTS = {'N': 3075, 'O': 1424, 'Q': 445, 'SK': 310, 'SX': 5000}
-# v6 images의 파일 키를 대소문자 그대로 정렬하고 LF로 연결한 UTF-8 바이트의 SHA-256.
+# v11 images의 파일 키를 대소문자 그대로 정렬하고 LF로 연결한 UTF-8 바이트의 SHA-256.
 IMAGE_KEYS_SHA256 = 'd19c68eb99ec8e6dffc759df15e407a0f81880e3ceaefad1439dfeec2725e591'
 V_KEYS = {'V/{}/{}.webp'.format(code, index)
           for code, (lo, hi) in zip('ABCDEFGH', [(1,6),(2,6),(1,6),(2,6),(1,3),(3,3),(3,3),(3,6)])
@@ -67,7 +67,9 @@ def labels(values, size):
 
 def expected_keys(data):
     images, skills = data['images'], data['skills']
-    check(len(images) == 115 and len(skills) == 101, '인물 또는 기술 보유 인원 수가 다릅니다.')
+    check(len(images) == 115, '인물 수가 다릅니다.')
+    shown = {code for code, groups in images.items() if groups.get('SK')} - {'EE'}
+    check(set(skills) == shown and len(shown) == 100, '대표 기술을 공개하는 인물 목록이 다릅니다.')
     counts = Counter()
     ordinary, special = set(), set()
     for code, groups in images.items():
@@ -79,16 +81,17 @@ def expected_keys(data):
             target = special if kind == 'SX' else ordinary
             target.update('{}/{}/{}'.format(code, kind, name) for name in names)
         titles = skills.get(code, [])
-        check(isinstance(titles, list) and len(titles) == len(groups.get('SK', [])) and
-              all(isinstance(v, str) and v.strip() for v in titles),
-              '기술 이름과 이미지 수가 일치하지 않습니다.')
+        if code in shown:
+            check(isinstance(titles, list) and len(titles) == (10 if code == 'BK' else 3)
+                  and all(isinstance(v, str) and v.strip() for v in titles),
+                  '대표 기술 목록을 확인하세요.')
     check(counts == COUNTS and len(ordinary) == 5254 and len(special) == 5000,
-          '일반 또는 SX 이미지 수가 v6 기준과 다릅니다.')
+          '일반 또는 SX 이미지 수가 v11 기준과 다릅니다.')
     check(images['BK'] == {'N': ['1.webp','2.webp','15.webp','18.webp','26.webp'],
                            'SK': ['{}.webp'.format(i) for i in range(1, 11)]},
           '이순신의 표정 5장과 기술 10장 구성을 확인하세요.')
     digest = hashlib.sha256('\n'.join(sorted(ordinary | special)).encode('utf-8')).hexdigest()
-    check(digest == IMAGE_KEYS_SHA256, '인물 이미지 경로가 v6 기준과 다릅니다.')
+    check(digest == IMAGE_KEYS_SHA256, '인물 이미지 경로가 v11 기준과 다릅니다.')
     labels(data['emotionLabels'], 30)
     labels(data['specialLabels'], 50)
     labels(data['sceneLabels']['O'], 16)
@@ -202,16 +205,22 @@ def main():
     parser.add_argument('listing', type=Path, help='rclone lsf --recursive --files-only로 만든 전체 파일 목록')
     parser.add_argument('--base-url', help='변경할 공개 HTTPS 원점. 인증 정보는 입력하지 마세요.')
     parser.add_argument('--write', action='store_true', help='검사 통과 시 주소 변경과 원본 백업을 실행')
+    parser.add_argument('--characters-only', action='store_true',
+                        help='인물 10,254장만 있는 원격 목록을 검사합니다. 영물은 로컬에서 검사합니다.')
     args = parser.parse_args()
     check(not MANIFEST.is_symlink() and MANIFEST.is_file(), 'public/gallery-data.js 위치를 확인하세요.')
     raw = MANIFEST.read_bytes()
     data = parse(raw)
     ordinary, special = expected_keys(data)
     new_url = origin(args.base_url) if args.base_url is not None else data['base']
-    legacy = listing(args.listing, ordinary | special | V_KEYS)
+    expected = ordinary | special
+    if not args.characters_only:
+        expected |= V_KEYS
+    legacy = listing(args.listing, expected)
     local(ordinary)
     result = replace_base(raw, data, new_url) if new_url != data['base'] else raw
-    print('검사 통과. 인물 115명, 일반 5,254장(N 3,075 / O 1,424 / Q 445 / SK 310), SX 5,000장, 영물 31장.')
+    print('인물 115명 경로 일치. 일반 5,254장(N 3,075 / O 1,424 / Q 445 / SK 310), SX 5,000장.')
+    print('영물 31장 로컬 확인.' if args.characters_only else '영물 31장 목록과 로컬 확인.')
     if legacy:
         print('이전 BK/N/1.png 한 건을 목록 대조에서 제외했습니다.')
     if not args.write:

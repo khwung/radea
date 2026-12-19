@@ -21,7 +21,7 @@
     CW:[103,132,204],CX:[98,84,132],DH:[101,128,168],DI:[111,74,113],DJ:[103,79,128],
     DK:[102,112,177],DL:[99,98,162],DM:[89,90,139],DO:[102,116,159],
     DQ:[99,94,142],DX:[62,67,121],DT:[91,122,178],DY:[101,112,172],DZ:[99,77,125],DS:[104,114,173],
-    EA:[95,99,163],EB:[116,88,134],DV:[111,90,135],EC:[90,126,182],ED:[101,103,155],DU:[90,63,114],EK:[97,115,183]
+    EA:window.FRAMES.EA,EB:[116,88,134],DV:[111,90,135],EC:[90,126,182],ED:[101,103,155],DU:[90,63,114],EK:[97,115,183]
   }
   function portrait(id,h=1,extra='') {
     const [x,eye,chin] = anchors[id]
@@ -72,9 +72,9 @@
   const sea = () => card('EK',portrait('EK')+'<small>해룡　·　해린</small>','pk-tide')+title('','THE EASTERN SEA','두 나라 사이의 해룡','해동과 야마토 사이 뱃길을 따라 깊은 물살이 흐른다. 물결 아래에서 해린이 배들의 움직임을 읽는다.')+
     actions(['card:EK','해린 명함 보기'],['action:legends/W','바다의 전설'])
   const radien = () => backdrop('C14')+title('K','카르데온 왕국　·　라디엔','라디엔 왕립 아카데미','강의실의 첫 주문부터 대련장의 마지막 일합까지. 같은 마나를 다루는 두 학과가 한 교정에서 만난다.')+
-    '<div class="pk-schools">'+[['AP','검술학과','신체 강화 · 검술 · 무기술'],['BE','마법학과','속성 마법 · 치유 · 마법 실습']].map(([c,label,info],i)=>'<div>'+card(c,portrait(c,1.24)+'<span>'+name(c)+' · '+R.roles[c].split(' ').pop()+'</span>','pk-scholar')+button('action:roster/K/'+i,'<strong>'+label+'</strong><small>'+info+'</small><span>학과 명부</span>','pk-study')+'</div>').join('')+'</div>'
+    '<div class="pk-schools">'+[['AP','검술학과','신체 강화 · 검술 · 무기술'],['BE','마법학과','속성 마법 · 치유 · 마법 실습']].map(([c,label,info],i)=>button('action:roster/K/'+i,'<span class="pk-scholar">'+portrait(c,1.24)+'<span>'+name(c)+' · '+R.roles[c].split(' ').pop()+'</span></span><span class="pk-study"><strong>'+label+'</strong><small>'+info+'</small><span>학과 명부</span></span>','pk-major')).join('')+'</div>'
   const blades = () => title('O','야마토국　·　교라쿠','천검학관','첫 수업을 알리는 종이 도장에 울린다.<br>같은 영력에서 갈라진 세 갈래 수련의 길.')+
-    '<div class="pk-slices">'+[['CG','검술부','#641430'],['CK','음양부','#113f50'],['CO','인술부','#36223e']].map(([c,t,col],i)=>'<div style="--hue:'+col+'">'+card(c,portrait(c,1.6)+'<span>'+name(c)+' · 1학년</span>','pk-trainee')+button('action:roster/O/'+i,'<strong>'+t+'</strong>','pk-discipline')+'</div>').join('')+'</div>'+
+    '<div class="pk-slices">'+[['CG','검술부','#641430'],['CK','음양부','#113f50'],['CO','인술부','#36223e']].map(([c,t,col],i)=>'<button type="button" class="pk-major" data-action="roster/O/'+i+'" style="--hue:'+col+'" aria-label="'+t+' 명부 열기 · '+name(c)+' 1학년"><span class="pk-trainee">'+portrait(c,1.6)+'<span>'+name(c)+' · 1학년</span></span><span class="pk-discipline"><strong>'+t+'</strong></span></button>').join('')+'</div>'+
     actions(['action:roster/O/0','학관 명부 열기'])
   const teams = {
     P:['황금사자','SS급　·　고난도 토벌','대륙 4대 모험단 중 유일한 SS급. 타미가 길을 읽고, 사브라와 자이라가 나란히 강적을 맞는다.','카르데온 북서부 · 혼합도시 마판',[['DX','쌍검술'],['DQ','단장'],['DT','단검술·정찰']]],

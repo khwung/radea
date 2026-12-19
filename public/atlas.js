@@ -3,20 +3,8 @@
 'use strict';
 let nextAtlas=0;
 const focusVisible=node=>{try{return node.matches(':focus-visible')}catch{return true}}
-const anchors={
- "AA":[88,80,125], "AB":[98,99,144], "AC":[111,83,128],
- "BH":[74,148,221], "BI":[95,74,128], "BJ":[103,82,128], "BK":[104,60,89],
- "BX":[79,111,173], "BZ":[103,98,144], "CA":[124,82,128], "CB":[101,121,165],
- "CC":[104,136,201], "CD":[101,73,119], "CE":[92,69,126],
- "CQ":[104,77,126], "CR":[102,104,181], "CS":[97,65,109], "CU":[106,108,174],
- "CW":[103,132,204], "CX":[98,84,132], "CY":[99,93,140], "CZ":[103,91,137],
- "DB":[99,115,189], "DC":[101,120,178], "DD":[95,95,150],
- "DE":[94,54,84], "DF":[97,72,115], "DG":[93,78,128],
- "DH":[101,128,168], "DI":[111,74,113], "DJ":[103,79,128],
- "DK":[102,112,177], "DL":[99,98,162], "DM":[89,90,139], "DO":[102,116,159], "DP":[98,96,143],
- "DS":[104,114,173], "DY":[101,112,172], "DZ":[99,77,125],
- "EI":[89,104,147], "EJ":[105,104,148], "EK":[97,115,183]
-};
+// All atlas portraits share the eye and chin measurements in frames.js.
+const anchors=window.FRAMES
 const art='map.webp'
 const anchorsByRegion={A:[805,450,2.75],B:[1124,240,1.75],C:[469,498,1.85],D:[399,840,2],E:[615,715,2.2],F:[1181,530,1.73],G:[1160,830,1.65],H:[220,683,2.16],I:[380,245,1.54],J:[494,315,3.2],M:[672,240,2.85],N:[875,140,1.77],W:[800,668,1.08]};
 const alsoHere={B:['Q','R'],C:['K','P'],F:['L','R','S'],G:['O','S'],J:['P'],M:['Q']};
@@ -56,7 +44,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  const $=sel=>root.querySelector(sel), all=sel=>Array.from(root.querySelectorAll(sel))
  let k=data[initial]?initial:(desktop.matches?'A':'C')
  let listing=!!(desktop.matches&&!data[initial]),first=!data[initial],tab=0,z=1,dx=0,dy=0
- let search='',dirScroll=0,selected='',pending=null,peek='',freeze=0
+ let search='',dirScroll=0,selected='',peek=''
  let personSet=[],legendSet=[]
  const pointers=new Map()
  const hit=(key)=>'class="at-hit" data-id="'+key+'" aria-label="'+data[key].name+'" role="button" tabindex="-1"'
@@ -64,7 +52,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  root.setAttribute('aria-label','라데아 대륙 세계 지도')
  root.innerHTML='<div class="at-stage"><div class="at-frame">'+
   '<div class="at-plot"><img class="at-base" src="'+art+'" alt="라데아 대륙 전도" draggable="false">'+
-   '<svg class="at-geo" viewBox="0 0 1536 1024" role="group" aria-label="지도에서 지역 선택">'+
+   '<svg class="at-geo" preserveAspectRatio="none" viewBox="0 0 1536 1024" role="group" aria-label="지도에서 지역 선택">'+
    '<defs><clipPath id="'+id+'-clip"><path class="at-cut"/></clipPath><mask id="'+id+'-sea"><rect width="1536" height="1024" fill="white"/>'+
     Object.values(paths).map(d=>'<path fill="black" d="'+d+'"/>').join('')+'</mask></defs>'+
     '<g class="at-fx"></g><g class="at-hits"><rect width="1536" height="1024" '+hit('W')+'/>'+
@@ -84,15 +72,45 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  const normalize=t=>t.normalize('NFC').replace(/\s/g,'').toLowerCase()
  const beastTerms={
   "092": "와이번 와이번 알 와이번 새끼 와이번 둥지 서부 해안 산맥 화염 발톱 용암 숨결 작열 광선 비룡",
-  "060": "아이스 울프 아이스울프 서리 늑대 서리 송곳니 백설 포위 서리 송곳니 백설 포위 빙륜 방벽 서리 늑대",
+  "060": "아이스 울프 아이스울프 서리 늑대 서리 송곳니 백설 포위 빙륜 방벽",
   "122": "그리폰 그리폰 알 그리폰 새끼 그리폰 운송 그리폰 둥지 해풍 활공 황금 돌풍 갈퀴 제압 ",
-  "094": "영호 해동 영호 靈虎 산울림 바위뜀 바위뜀 산울림 화염 돌진 靈虎",
-  "123": "하야테 疾風 하야테 알 바람읽기 질풍 강하 바람읽기 질풍 강하 구조 선회 疾風",
-  "124": "유니콘 성녀 선출 성녀의 선택 은빛 축복 정화의 뿔 은빛 축복 정화의 뿔 성녀의 선택 성녀 선출",
-  "125": "은빛 올빼미 은빛올빼미 탑의 전령 별길 기억 은깃 신호 별길 기억 은깃 신호 서신 전달 탑의 전령",
-  "077": "해태 왕실 해태 해동 수호 영물 벽사 결계 벽사 포효 벽사 포효 금각 돌진 벽사 결계 獬豸 왕실 해태"
+  "094": "영호 해동 영호 靈虎 바위뜀 산울림 화염 돌진",
+  "123": "하야테 疾風 하야테 알 바람읽기 질풍 강하 구조 선회",
+  "124": "유니콘 성녀 선출 성녀의 선택 은빛 축복 정화의 뿔",
+  "125": "은빛 올빼미 은빛올빼미 탑의 전령 별길 기억 은깃 신호 서신 전달",
+  "077": "해태 왕실 해태 해동 수호 영물 벽사 결계 벽사 포효 금각 돌진 獬豸"
 }
- const legendMatches=(t,q)=>q&&data[t].legends.some(x=>normalize(x.name+' '+(beastTerms[x.bestiary]||'')).includes(q))
+ const legendMatches=(x,q)=>normalize(x.name+' '+(beastTerms[x.bestiary]||'')).includes(q)
+ // Search only public names. Return the matching detail as well as the region.
+ function lookup(t,q){
+  const area=data[t]
+  if(!q)return {}
+  const match=s=>normalize(s).includes(q)
+  const spot=area.spots.findIndex(x=>match(x.name))
+  if(spot>=0)return {view:3,spot}
+  const legend=area.legends.findIndex(x=>legendMatches(x,q))
+  if(legend>=0)return {view:2,legend,code:area.legends[legend].code}
+  if([area.name,area.loc,area.en].some(match))return {}
+  if(t==='W'&&['중앙 내해','중앙 해협','남부 군도'].some(match))return {}
+  const related=(alsoHere[t]||[]).find(x=>match(others[x]))
+  if(related)return {view:0,related}
+  const code=members(t).find(c=>match(nameOf(c)))
+  if(code)return {view:1,code}
+  return null
+ }
+ function reveal(hit){
+  const out=$('.at-detail')
+  let row
+  if(hit.view===1||hit.code&&k==='F'&&legendSet.includes(hit.code))row=$('[data-at-person="'+hit.code+'"]')
+  else if(hit.view===2)row=$('[data-at-legend="'+hit.legend+'"]')
+  else if(hit.view===3)row=$('[data-at-spot="'+hit.spot+'"]')
+  else if(hit.related)row=$('[data-at-go="'+hit.related+'"]')
+  if(!out||!row)return
+  const extra=row.closest('details')
+  if(extra)extra.open=true
+  const b=row.getBoundingClientRect(),r=out.getBoundingClientRect()
+  if(b.bottom>r.bottom||b.top<r.top)out.scrollTop+=b.top-r.top-12
+ }
  function members(key){
   return [...new Set([...data[key].people,...(groups[key]||[])])].filter(c=>people[c])
  }
@@ -123,22 +141,17 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   else if(a.bottom>r.bottom+1)rows.scrollTop+=a.bottom-r.bottom
  }
  function preview(code='',fromMap=false){
-  clearTimeout(pending)
   if(peek===code&&code)return
   peek=code
-  function update(){
-   light(code||(listing?'':k))
-   const row=code?$('.at-row[data-key="'+code+'"]'):null
-   if(listing){
-    for(const node of all('.at-row'))node.classList.toggle('at-hot',node===row)
-    side.classList.toggle('at-browsing',!!row)
-    if(fromMap)seeRow(row)
-   }
-   tip.hidden=!(code&&fromMap&&(!row||!desktop.matches))
-   if(!tip.hidden)tip.textContent=data[code].name
+  light(code||(listing?'':k))
+  const row=code?$('.at-row[data-key="'+code+'"]'):null
+  if(listing){
+   for(const node of all('.at-row'))node.classList.toggle('at-hot',node===row)
+   side.classList.toggle('at-browsing',!!row)
+   if(fromMap)seeRow(row)
   }
-  if(code==='W'&&fromMap)pending=setTimeout(update,128)
-  else update()
+  tip.hidden=!(code&&fromMap&&(!row||!desktop.matches))
+  if(!tip.hidden)tip.textContent=data[code].name
  }
  function markSelection(){
   for(const [key,shape] of Object.entries(shapes)){
@@ -152,7 +165,6 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   plot.classList.toggle('at-zoomed',z>1.006)
   $('.at-zooms').classList.toggle('at-west',!listing&&z>1.06&&['F','G','B'].includes(k))
   zoom[1].disabled=z<=1.005;zoom[0].disabled=z>=3.999
-  freeze=performance.now()+380
  }
  function center(fit=false){
   const [x,y,mag]=anchorsByRegion[k]
@@ -196,7 +208,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   side.innerHTML='<div class="at-directory"><div class="at-index-title"><h2>지역 색인</h2><small></small>'+
    '<button type="button" class="at-return" aria-label="선택한 지역으로 돌아가기">'+ico('back')+'지역 보기</button></div>'+
    '<label class="at-field">'+ico('search')+
-    '<input class="at-search" type="search" aria-label="지역·도시·영물·마물 검색" placeholder="지역·도시·영물·마물 검색" autocomplete="off"></label></div>'+
+    '<input class="at-search" type="search" aria-label="지역·인물·영물·마물 검색" placeholder="지역·인물·영물·마물 검색" autocomplete="off"></label></div>'+
    '<div class="at-scroll at-rows"></div>'
   const rows=$('.at-rows'),find=$('.at-search')
   find.value=search
@@ -204,7 +216,8 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   function renderRows(){
    search=find.value
    const q=normalize(search)
-   const keys=order.filter(t=>normalize([data[t].name,data[t].loc,data[t].en,...data[t].spots.map(s=>s.name)].join(' ')).includes(q)||legendMatches(t,q))
+   const hits=new Map(order.map(t=>[t,lookup(t,q)]))
+   const keys=order.filter(t=>hits.get(t))
    rows.innerHTML=keys.map(t=>'<button type="button" data-key="'+t+'" aria-current="'+(t===k)+'" class="at-row">'+
     '<img class="at-photo" alt="" src="'+pic(data[t].photo)+'"><span class="at-sigil" style="color:'+data[t].color+'">'+seal(t)+'</span>'+
     '<span class="at-label">'+data[t].name+'</span>'+ico('arrow')+'</button>').join('')||
@@ -214,7 +227,11 @@ window.renderAtlas=function renderAtlas(host,initial=''){
    if(!q)seeRow($('.at-row[aria-current="true"]'))
    const entries=all('.at-row')
    entries.forEach((b,i)=>{
-    b.onclick=()=>select(b.dataset.key,q&&data[b.dataset.key].spots.some(x=>normalize(x.name).includes(q))?3:legendMatches(b.dataset.key,q)?2:undefined,'row')
+    b.onclick=()=>{
+     const hit=hits.get(b.dataset.key)
+     select(b.dataset.key,hit.view,'row')
+     reveal(hit)
+    }
     b.onpointerenter=e=>{if(e.pointerType!=='touch')preview(b.dataset.key)}
     b.onfocus=()=>{if(focusVisible(b))preview(b.dataset.key)}
     b.onkeydown=e=>{
@@ -310,7 +327,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  // Only the underlying unscaled geometry accepts clicks, so the lifted borders stay stable.
  for(const [key,shape] of Object.entries(shapes)){
   shape.onpointerenter=e=>{
-   if(e.pointerType!=='touch'&&!pointers.size&&performance.now()>freeze)preview(key,true)
+   if(e.pointerType!=='touch'&&!pointers.size)preview(key,true)
   }
   shape.onfocus=()=>{if(focusVisible(shape))preview(key,true)}
   shape.onblur=()=>preview()
@@ -346,7 +363,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  plot.onpointerleave=()=>{if(!pointers.size)preview()}
  plot.onpointermove=e=>{
   if(!pointers.has(e.pointerId)||!start){
-   if(e.pointerType==='mouse'&&!pointers.size&&e.target.dataset.id&&performance.now()>freeze)preview(e.target.dataset.id,true)
+   if(e.pointerType==='mouse'&&!pointers.size&&e.target.dataset.id)preview(e.target.dataset.id,true)
    return
   }
   const c=coords(e);pointers.set(e.pointerId,c);const g=gesture()
@@ -398,7 +415,6 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  changeLayout()
  function cleanup(){
   desktop.removeEventListener('change',changeLayout)
-  clearTimeout(pending)
   pointers.clear()
   root.remove()
  }

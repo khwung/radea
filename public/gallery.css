@@ -41,3 +41,28 @@
 .ga-person>span small{font-size:12px;line-height:1.4;letter-spacing:-.02em;color:var(--gold)}
 .ga-person>span .ga-affiliation{color:#c0cdd5;margin-top:2px}
 @media(max-width:780px){.ga-roster .ga-person{flex-basis:198px;gap:9px}.ga-person>span b{font-size:14px}}
+
+/* The archive retains each illustration's original composition. */
+.ga-portrait{width:100%;cursor:zoom-in;padding:0}
+.ga-portrait>span{display:flex;align-items:center;gap:5px;position:absolute;right:8px;bottom:8px;background:#181914de;border:1px solid #d7bc82a6;color:#fff3d3;padding:6px 9px;border-radius:3px;font:500 12px/1.3 var(--sans)}
+.ga-portrait:is(:hover,:focus-visible)>span{background:#312618;color:#fff}
+.ga-viewer.ga-single{width:min(94vw,55.42vh,650px);width:min(94vw,max(290px,55.42dvh),650px)}
+.ga-single .ga-view-arrow,.ga-single .ga-viewfoot{display:none}
+.ga-single .ga-viewbody img{background:#fff;height:auto;max-height:min(81vh,950px);max-height:min(81dvh,950px);aspect-ratio:832/1216}
+.ga-viewbody.ga-load-error:after{font:14px var(--sans);color:#f7e3ba;pointer-events:none}
+.ga-grid:is(.ga-naval,.ga-wide){grid-template-columns:repeat(2,minmax(0,1fr))}
+.ga-wide .ga-imgframe{aspect-ratio:1216/832}
+.ga-naval .ga-imgframe{aspect-ratio:7/4}
+.ga-skills{padding:15px 0 13px;border-bottom:1px solid #9e855b8c}
+.ga-skills h3{color:#76512e;font-size:14px;line-height:1.4}
+.ga-skills p{display:flex;align-items:baseline;flex-wrap:wrap;line-height:1.65;gap:3px 0;margin-top:6px;font-size:clamp(13px,1vw,16px);color:#4b3826}
+.ga-skills span{margin-right:12px;white-space:nowrap}
+.ga-skills span::before{content:'◆';font-size:.58em;color:#a47c40;margin-right:5px;vertical-align:.16em}
+@supports not (aspect-ratio:1){
+ .ga-naval .ga-imgframe{padding-top:57.14%}
+ .ga-wide .ga-imgframe{padding-top:68.42%}
+}
+@media(max-width:780px){.ga-portrait>span{font-size:10px;right:4px;bottom:4px;gap:3px;padding:4px 6px}.ga-portrait>span svg{width:12px;height:12px}}
+
+.ga-roster .ga-person img{width:46px;height:46px;object-position:center}
+@media(max-width:780px){.ga-roster .ga-person img{width:41px;height:41px}}

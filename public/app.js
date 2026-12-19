@@ -34,7 +34,7 @@ function home(){
  let sparks=''
  for(let i=1;i<=68;i++){let x=(i*43.33)%100,y=i<=45?((i*7.79)%38)+49:(i*11.17)%34;if(i<=45)x=57+.3*x;const d=(i%3)*.65+.72;sparks+=`<i style="top:${y}%;left:${x}%;height:${d}px;width:${d}px;animation-delay:-${i*.88}s"></i>`}
  return `<section class="intro"><div class="introArt"></div><div class="embers" aria-hidden="true">${sparks}</div>
- <div class="introcopy"><div class="eyebrow">THE CHRONICLES OF RADEA</div><h1>라데아 대륙</h1><p><span>라데아력 426년, 카르데온 왕국의 왕좌는 여전히 비어 있다.</span> <span>세 왕녀가 왕관을 두고 맞서는 사이, 국경에서 전령이 도착했다.</span></p>
+ <div class="introcopy"><div class="eyebrow">THE CHRONICLES OF RADEA</div><h1>라데아 대륙</h1><div class="intro-tagline">아직 쓰이지 않은 나의 이야기</div><p><span>라데아력 426년, 카르데온 왕국의 왕좌는 여전히 비어 있다.</span> <span>세 왕녀가 왕관을 두고 맞서는 사이, 국경에서 전령이 도착했다.</span></p>
  ${link('C',icon('book')+'이야기 시작','startBtn')}</div>
  ${link('A',icon('location')+'중앙 내해　·　현자의 탑','locator')}
  <a href="#atlas" data-go="atlas" class="downSeal" aria-label="세계 지도 보기"><i></i></a></section>
@@ -152,7 +152,7 @@ function contents(k){
  }
  if(isAcad){
   add('roster','명부',section('roster',k==='L'?'화랑 명부':k==='K'?'학과별 명부':'학관 명부',`<div class="deptlist">${departments[k].map((d,i)=>act('roster/'+k+'/'+i,`<span class="deeptitle">${d.name}<small>${d.people.length}명</small></span><span class="samplefaces">${d.people.slice(0,3).map(c=>'<img src="faces/'+c+'.webp" alt="'+people[c][0]+'">').join('')}</span>명부 열기`)).join('')}</div>`))
-  const times=[['1~2월','겨울방학'],['2월 10일','입학시험'],['2월 25일','졸업식'],['3월 1일','입학식 · 개학 · 진급'],['4월 26~30일','1학기 중간시험'],['5월 24~28일','전공 합동 전술훈련'],['6월 14~18일','던전 실습'],['7월 12~16일','1학기 기말시험'],['7월 30일','1학기 종강'],['8월','여름방학'],['9월 1일','2학기 개학'],['9월 25~26일','아카데미 축제'],['10월 11~15일','2학기 중간시험'],['11월 15~21일','아카데미 종합전투제'],['12월 13~17일','2학기 기말시험'],['12월 31일','2학기 종강']]
+  const times=[['1~2월','겨울방학'],['2월 10일','입학시험'],['2월 25일','졸업식'],['3월 1일','입학식 · 개학 · 진급'],['4월 26~30일','1학기 중간시험'],['5월 24~28일','전공 합동 전술훈련'],['6월 14~18일','던전 실습'],['7월 12~16일','1학기 기말시험'],['7월 30일','1학기 종강'],['8월','여름방학'],['9월 1일','2학기 개학'],['9월 25~26일','아카데미 축제'],['10월 11~15일','2학기 중간시험'],['11월 15~21일','아카데미 종합전투제 · 대륙 초청단 방문'],['12월 13~17일','2학기 기말시험'],['12월 31일','2학기 종강']]
   add('schedule','학사 일정',section('schedule','학사 일정',`<div class="term">${[times.slice(0,9),times.slice(9)].map((rows,i)=>`<details ${i?'':'open'}><summary>${i?'여름방학과 2학기':'겨울방학과 1학기'}<small>${i?'8월 ~ 12월':'1월 ~ 7월'}</small></summary>${rows.map(([t,e])=>'<div><time>'+t+'</time>'+e+'</div>').join('')}</details>`).join('')}</div>`))
   const campus=({K:['C14','C15','C16'],L:['F8','F9'],O:['G8','G9']})[k]
   const campusNames={K:['라디엔 왕립 아카데미','강의실','도서관'],L:['왕립 화랑원','연무장'],O:['천검학관','검술 도장']}[k]
@@ -192,7 +192,7 @@ function heading(k,latin,sub=''){
  return `<div class="headline"><span class="eyebrow">${latin}</span><h1>${label(k)}</h1>${sub?'<p>'+sub+'</p>':''}</div>`
 }
 function historyPage(){
- return `<div class="historyHead">${heading('history','CHRONICLES OF RADEA','현자의 탑　·　세계기록저장소')}</div><div class="timeline">${chronicle.map(({year,title,desc,key},i)=>link(title.includes('세 학교')?'T':title.includes('해협')?'Duet':key,`<time>${year}</time><div><small>${label(key)}</small><h2>${title}</h2><p>${desc}</p></div><img alt="" src="bg/${pics[key]}.webp" loading="lazy">`)).join('')}</div>`
+ return `<div class="historyHead">${heading('history','CHRONICLES OF RADEA','현자의 탑　·　세계기록저장소')}</div><div class="timeline">${chronicle.map(({year,title,desc,key,bg})=>link(key,`<time>${year}</time><div><small>${label(key)}</small><h2>${title}</h2><p>${desc}</p></div><img alt="" src="bg/${bg||pics[key]}.webp" loading="lazy">`)).join('')}</div>`
 }
 function bookPage(id){
  const options=[['all','전체 세력'],['royal','왕실과 귀족'],['legend','전설 속 존재'],...factions.map(f=>[f.id,f.name])]
@@ -303,7 +303,7 @@ function route(intent=false){
  if(mapPage&&!intent&&history.state?.atlas)atlasOff.restore(history.state.atlas)
  else if(same&&k==='atlas'&&arg)atlasOff?.select(arg)
  active=k;currentPath=location.hash;mark(k)
- document.title=(k==='home'?'라데아 대륙 | 현자의 탑':label(k)+' | 라데아 대륙')
+ document.title=(k==='home'?'라데아 대륙 | 아직 쓰이지 않은 나의 이야기':label(k)+' | 라데아 대륙')
  const y=!intent?history.state?.y:undefined
  if(typeof y==='number')scrollTo({top:y,behavior:'instant'})
  else if(k==='atlas')jump('atlasSlot',!!same&&intent)
