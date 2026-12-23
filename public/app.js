@@ -6,7 +6,7 @@ const $=(s,o=document)=>o.querySelector(s),$$=(s,o=document)=>[...o.querySelecto
 const main=$('#main'),bar=$('#topbar'),foot=$('#foot')
 const all=Object.keys(people),school=['K','L','O'],parties=['P','Q','R','S'],nations=['C','B','D','E','H','F','G','I','J'],lands=['A','N','M','W']
 const areaSchool={C:'K',F:'L',G:'O'},schoolArea={K:'C',L:'F',O:'G'}
-const titles={...names,home:'라데아 대륙',atlas:'세계 지도',V:'세력과 국가',U:'대륙 4대 모험단',T:'대륙의 세 학교',Duet:'동방의 두 봄',Routes:'모험단 활동권',X:'라데아 문장록',book:'인물 도감',bestiary:'영물 도감',gallery:'이미지 도감',special:'19금 이미지',Hero:'아야메',history:'대륙 연대기'}
+const titles={...names,home:'라데아 대륙',atlas:'세계 지도',V:'세력과 국가',U:'대륙 4대 모험단',T:'대륙의 세 학교',Duet:'동방의 두 봄',Routes:'모험단 활동권',X:'라데아 문장록',book:'인물 도감',bestiary:'영물 도감',gallery:'이미지 도감',Hero:'아야메',history:'대륙 연대기'}
 const owners=Object.fromEntries(factions.flatMap(f=>f.people.map(c=>[c,f])))
 const pics={...Object.fromEntries(Object.entries(regions).map(([k,v])=>[k,v.photo])),L:'F8',K:'C14',O:'G8',P:'J2',Q:'B1',R:'F16',S:'G2',Duet:'F7',U:'T22',V:'C11',T:'C14',Routes:'T18',X:'A1',Hero:'G8',book:'A2',atlas:'A1',history:'C11'}
 const icons={book:'M12 6Q7 3 2 4V19Q8 18 12 21Q16 18 22 19V4Q17 3 12 6V21M5 8L9 9M15 9L19 8',menu:'M3 5h18M3 12h18M3 19h18',close:'M4 4l16 16M4 20L20 4',location:'M12 22s7-7 7-13a7 7 0 1 0-14 0c0 6 7 13 7 13ZM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',music:'M3 10v4M7.5 6v12M12 2v20m4.5-15v10m4.5-7v4',find:'M16 16l5 5M18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0',zoom:'M16 16l5 5M18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0M6 10h8m-4-4v8',shrink:'M16 16l5 5M18 10a8 8 0 1 0-16 0 8 8 0 0 0 16 0M6 10h8'}
@@ -18,7 +18,7 @@ const section=(id,title,html,extra='')=>`<section class="chapter ${extra}" id="$
 const label=(k)=>titles[k]||k
 const homeLogo=link('home',seal('A')+'라데아 대륙','brandlink')
 const primary=[['home','대륙 이야기'],['atlas','세계 지도'],['V','세력과 국가'],['T','아카데미'],['U','모험단']]
-const secondary=[['history','연대기'],['book','인물 도감'],['bestiary','영물 도감'],['gallery','이미지 도감'],['special','19금 이미지'],['X','문장록']]
+const secondary=[['history','연대기'],['book','인물 도감'],['bestiary','영물 도감'],['gallery','이미지 도감'],['X','문장록']]
 const navHTML=links=>links.map(([k,t])=>link(k,t)).join('')
 let active='',cursor='',atlasOff,stageResize,cardCodes=[],chapterKey='',currentPath='',sidebarOpen=false
 const desktop=matchMedia('(min-width:951px)')
@@ -26,7 +26,7 @@ const bgm=(compact=false)=>window.RadeaMusic.controls(icon('music'),compact)
 bar.innerHTML=homeLogo+'<nav aria-label="주 메뉴">'+navHTML(primary)+'</nav><div class="auxlinks">'+link('history','연대기')+'<i class="vline"></i>'+link('book','인물 도감','quick')+link('bestiary','영물 도감','quick beastNav')+link('gallery','이미지 도감','quick galleryNav')+bgm(true)+'<button type="button" class="navMenu" data-action="menu" aria-label="전체 메뉴">'+icon('menu')+'</button></div>'
 foot.innerHTML=`<div class="footrow">${homeLogo}<nav aria-label="하단 메뉴">${navHTML([...primary,...secondary])}</nav>${bgm()}</div>`
 function mark(key){
- const sel=school.includes(key)?'T':parties.includes(key)||key==='Routes'?'U':nations.includes(key)||key==='Duet'?'V':lands.includes(key)?'atlas':key==='Hero'?'book':key==='special'?'gallery':key
+ const sel=school.includes(key)?'T':parties.includes(key)||key==='Routes'?'U':nations.includes(key)||key==='Duet'?'V':lands.includes(key)?'atlas':key==='Hero'?'book':key
  $$('a',bar).forEach(a=>a.dataset.go===sel&&!a.classList.contains('brandlink')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))
  bar.dataset.tone=['G','D','E','H','T','V','X','Hero'].includes(key)?'light':key==='C'||key==='K'?'blue':key==='atlas'||['L','N','M','W','A'].includes(key)?'jade':['O','I','S'].includes(key)?'wine':'night'
 }
@@ -53,7 +53,7 @@ function modal(cls,title,body,crest=''){
  document.body.append(d);d.showModal();return d
 }
 function menu(){
- const rows=[['라데아 대륙',['home','atlas','A','history','book','bestiary','gallery','special','X']],['세력과 국가',['V',...nations,'Duet']],['탐사 지역',lands.slice(1)],['아카데미',['T',...school]],['모험단',['U','Routes',...parties]]]
+ const rows=[['라데아 대륙',['home','atlas','A','history','book','bestiary','gallery','X']],['세력과 국가',['V',...nations,'Duet']],['탐사 지역',lands.slice(1)],['아카데미',['T',...school]],['모험단',['U','Routes',...parties]]]
  modal('drawer','전체 메뉴',`<div class="scrollpane">${rows.map(([t,arr])=>`<div class="menuGroup"><h3>${t}</h3><div>${arr.map(k=>link(k,k==='home'?'대륙 이야기':label(k))).join('')}</div></div>`).join('')}${bgm()}</div>`,'A')
 }
 const customFit={BL:[107,229,-2],BM:[99,192,7],BN:[102,188,-1],BO:[100,192,3],BP:[90,209,3],BQ:[104,271,-11],BR:[105,239,1],BS:[107,185,4],BT:[102,227,3]}
@@ -255,17 +255,11 @@ function go(path){
  if(active==='book')leaving.directory={q:$('#bookquery').value,group:$('#group').value}
  if(active==='gallery')leaving.gallery=$('#galleryMount')?.archiveState?.()
  history.replaceState(leaving,'',location.href)
- history.pushState(/^#special(?:\/|$)/.test(addr)?{fromRadea:true}:null,'',addr)
+ history.pushState(null,'',addr)
  route(true)
 }
 function closeAll(){$$('dialog[open]').reverse().forEach(d=>d.close())}
 window.go=go
-function declineSpecial(code){
- if(history.state?.fromRadea){history.back();return}
- const safe=owns(people,code)?code:'AA'
- history.replaceState(null,'','#gallery/'+safe)
- route(true)
-}
 function route(intent=false){
  closeAll()
  let [k,arg]=(location.hash.slice(1)||'home').split('/')
@@ -283,9 +277,9 @@ function route(intent=false){
  const same=mapPage&&$('#atlasSlot')
  if(!same){
   if(atlasOff)atlasOff();atlasOff=null;stageResize?.disconnect()
-  main.innerHTML=mapPage?home():['X','T','V','U','Routes'].includes(k)?menuPage(k):k==='book'?bookPage(arg):k==='bestiary'?'<div id="bestiaryMount"></div>':['gallery','special'].includes(k)?'<div id="galleryMount"></div>':k==='history'?historyPage():detail(k)
+  main.innerHTML=mapPage?home():['X','T','V','U','Routes'].includes(k)?menuPage(k):k==='book'?bookPage(arg):k==='bestiary'?'<div id="bestiaryMount"></div>':k==='gallery'?'<div id="galleryMount"></div>':k==='history'?historyPage():detail(k)
   if(mapPage)atlasOff=renderAtlas($('#atlasSlot'),arg)
-  if(['gallery','special'].includes(k))window.RadeaGallery.mount($('#galleryMount'),{mode:k,code:arg,go,declineSpecial,onSelect:(code,state)=>{
+  if(k==='gallery')window.RadeaGallery.mount($('#galleryMount'),{code:arg,go,onSelect:(code,state)=>{
     const next='#'+k+'/'+code;
     const snapshot={...history.state};
     if(k==='gallery')snapshot.gallery=state;

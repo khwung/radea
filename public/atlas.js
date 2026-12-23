@@ -44,7 +44,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  const $=sel=>root.querySelector(sel), all=sel=>Array.from(root.querySelectorAll(sel))
  let k=data[initial]?initial:(desktop.matches?'A':'C')
  let listing=!!(desktop.matches&&!data[initial]),first=!data[initial],tab=0,z=1,dx=0,dy=0
- let search='',dirScroll=0,selected='',peek=''
+ let search='',dirScroll=0,selected='',pending=null,peek='',freeze=0
  let personSet=[],legendSet=[]
  const pointers=new Map()
  const hit=(key)=>'class="at-hit" data-id="'+key+'" aria-label="'+data[key].name+'" role="button" tabindex="-1"'
@@ -52,7 +52,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  root.setAttribute('aria-label','라데아 대륙 세계 지도')
  root.innerHTML='<div class="at-stage"><div class="at-frame">'+
   '<div class="at-plot"><img class="at-base" src="'+art+'" alt="라데아 대륙 전도" draggable="false">'+
-   '<svg class="at-geo" preserveAspectRatio="none" viewBox="0 0 1536 1024" role="group" aria-label="지도에서 지역 선택">'+
+   '<svg class="at-geo" viewBox="0 0 1536 1024" role="group" aria-label="지도에서 지역 선택">'+
    '<defs><clipPath id="'+id+'-clip"><path class="at-cut"/></clipPath><mask id="'+id+'-sea"><rect width="1536" height="1024" fill="white"/>'+
     Object.values(paths).map(d=>'<path fill="black" d="'+d+'"/>').join('')+'</mask></defs>'+
     '<g class="at-fx"></g><g class="at-hits"><rect width="1536" height="1024" '+hit('W')+'/>'+
@@ -91,7 +91,6 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   const legend=area.legends.findIndex(x=>legendMatches(x,q))
   if(legend>=0)return {view:2,legend,code:area.legends[legend].code}
   if([area.name,area.loc,area.en].some(match))return {}
-  if(t==='W'&&['중앙 내해','중앙 해협','남부 군도'].some(match))return {}
   const related=(alsoHere[t]||[]).find(x=>match(others[x]))
   if(related)return {view:0,related}
   const code=members(t).find(c=>match(nameOf(c)))
@@ -141,17 +140,22 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   else if(a.bottom>r.bottom+1)rows.scrollTop+=a.bottom-r.bottom
  }
  function preview(code='',fromMap=false){
+  clearTimeout(pending)
   if(peek===code&&code)return
   peek=code
-  light(code||(listing?'':k))
-  const row=code?$('.at-row[data-key="'+code+'"]'):null
-  if(listing){
-   for(const node of all('.at-row'))node.classList.toggle('at-hot',node===row)
-   side.classList.toggle('at-browsing',!!row)
-   if(fromMap)seeRow(row)
+  function update(){
+   light(code||(listing?'':k))
+   const row=code?$('.at-row[data-key="'+code+'"]'):null
+   if(listing){
+    for(const node of all('.at-row'))node.classList.toggle('at-hot',node===row)
+    side.classList.toggle('at-browsing',!!row)
+    if(fromMap)seeRow(row)
+   }
+   tip.hidden=!(code&&fromMap&&(!row||!desktop.matches))
+   if(!tip.hidden)tip.textContent=data[code].name
   }
-  tip.hidden=!(code&&fromMap&&(!row||!desktop.matches))
-  if(!tip.hidden)tip.textContent=data[code].name
+  if(code==='W'&&fromMap)pending=setTimeout(update,128)
+  else update()
  }
  function markSelection(){
   for(const [key,shape] of Object.entries(shapes)){
@@ -165,6 +169,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
   plot.classList.toggle('at-zoomed',z>1.006)
   $('.at-zooms').classList.toggle('at-west',!listing&&z>1.06&&['F','G','B'].includes(k))
   zoom[1].disabled=z<=1.005;zoom[0].disabled=z>=3.999
+  freeze=performance.now()+380
  }
  function center(fit=false){
   const [x,y,mag]=anchorsByRegion[k]
@@ -327,7 +332,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  // Only the underlying unscaled geometry accepts clicks, so the lifted borders stay stable.
  for(const [key,shape] of Object.entries(shapes)){
   shape.onpointerenter=e=>{
-   if(e.pointerType!=='touch'&&!pointers.size)preview(key,true)
+   if(e.pointerType!=='touch'&&!pointers.size&&performance.now()>freeze)preview(key,true)
   }
   shape.onfocus=()=>{if(focusVisible(shape))preview(key,true)}
   shape.onblur=()=>preview()
@@ -363,7 +368,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  plot.onpointerleave=()=>{if(!pointers.size)preview()}
  plot.onpointermove=e=>{
   if(!pointers.has(e.pointerId)||!start){
-   if(e.pointerType==='mouse'&&!pointers.size&&e.target.dataset.id)preview(e.target.dataset.id,true)
+   if(e.pointerType==='mouse'&&!pointers.size&&e.target.dataset.id&&performance.now()>freeze)preview(e.target.dataset.id,true)
    return
   }
   const c=coords(e);pointers.set(e.pointerId,c);const g=gesture()
@@ -415,6 +420,7 @@ window.renderAtlas=function renderAtlas(host,initial=''){
  changeLayout()
  function cleanup(){
   desktop.removeEventListener('change',changeLayout)
+  clearTimeout(pending)
   pointers.clear()
   root.remove()
  }
